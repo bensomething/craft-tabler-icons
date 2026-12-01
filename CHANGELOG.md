@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Updated to [Tabler Icons 3.55.0](https://github.com/tabler/tabler-icons/releases/tag/v3.55.0), adding filled variants of 317 icons, moving 94 icons out of the System category into more specific ones (so they now turn up when searching for terms like `weather` or `buildings`), and redrawing 16 sport and people icons.
+
 ## 1.13.3 - 2026-12-01
 
 ### Changed
