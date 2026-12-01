@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Updated to [Tabler Icons 3.54.0](https://github.com/tabler/tabler-icons/releases/tag/v3.54.0), adding 16 icons, a filled variant of `parking`, and redrawing `unlink`.
+
 ## 1.13.2 - 2026-11-26
 
 ### Changed
