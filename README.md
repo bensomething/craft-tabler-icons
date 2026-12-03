@@ -76,6 +76,22 @@ Native values work with the plugin's tools too:
 
 Changing a native Icon field to a **Tabler Icon** field keeps any Tabler icons already selected. Font Awesome and other icon sets' values don't carry over. Switching the other way isn't supported: a native Icon field can't read Tabler Icon field values.
 
+## Control Panel Icons
+
+Set `cpIcons` in `config/tabler.php` to replace Craft's own control panel icons with Tabler ones: the sidebar nav, the Settings page, element and field icons, buttons and menus.
+
+```php
+<?php
+
+return [
+    'cpIcons' => true,
+];
+```
+
+The plugin picks the Tabler icon for each Craft icon. Icons Craft draws with its older icon font, and a few of Craft's own custom icons (such as GraphQL), stay as they are.
+
+This needs Craft 5. Craft 6 doesn't offer a way to replace its icons yet, so the setting has no effect there.
+
 ## Templating
 
 The field value is `null` or an Icon object:

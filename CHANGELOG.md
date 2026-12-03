@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added the `cpIcons` config setting, which replaces Craft's own control panel icons with Tabler icons on Craft 5.
+
 ## 1.13.4 - 2026-12-01
 
 ### Changed

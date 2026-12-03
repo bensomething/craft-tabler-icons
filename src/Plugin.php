@@ -3,6 +3,7 @@
 namespace bensomething\tabler;
 
 use bensomething\tabler\fields\TablerIconField;
+use bensomething\tabler\helpers\CpIcons;
 use bensomething\tabler\iconsets\TablerIconSet;
 use bensomething\tabler\models\Icon;
 use bensomething\tabler\web\twig\Extension;
@@ -29,8 +30,14 @@ class Plugin extends \craft\base\Plugin
             }
         );
 
+        $config = Craft::$app->getConfig()->getConfigFromFile('tabler');
+
+        if (($config['cpIcons'] ?? false) && self::isCpWebRequest()) {
+            CpIcons::register();
+        }
+
         // Custom icon sets arrived in Craft 5.12
-        $nativeIconSets = Craft::$app->getConfig()->getConfigFromFile('tabler')['nativeIconSets'] ?? true;
+        $nativeIconSets = $config['nativeIconSets'] ?? true;
 
         if ($nativeIconSets && class_exists(Icons::class)) {
             Event::on(
@@ -55,6 +62,13 @@ class Plugin extends \craft\base\Plugin
         }
 
         Craft::$app->getView()->registerTwigExtension(new Extension());
+    }
+
+    private static function isCpWebRequest(): bool
+    {
+        $request = Craft::$app->getRequest();
+
+        return !$request->getIsConsoleRequest() && $request->getIsCpRequest();
     }
 
     /**
