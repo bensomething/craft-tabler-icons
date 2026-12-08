@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Updated to [Tabler Icons 3.56.0](https://github.com/tabler/tabler-icons/releases/tag/v3.56.0), adding 18 icons.
+
 ## 1.13.4 - 2026-12-01
 
 ### Changed
