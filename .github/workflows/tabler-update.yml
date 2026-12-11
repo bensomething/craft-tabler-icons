@@ -1,0 +1,72 @@
+name: Tabler Icons update
+
+# Checks npm daily for a new @tabler/icons release and opens a PR that updates
+# the bundled SVGs, webfonts and picker search index (scripts/update-tabler.mjs).
+# Releasing stays manual: review the PR, map any renames, reword the changelog,
+# merge, then cut the plugin release as usual.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Tabler version (blank for latest)'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: tabler-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check for a new release
+        id: check
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          if [ -n "$REQUESTED" ]; then
+            echo "version=${REQUESTED#v}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bundled=$(cat .tabler-version)
+          latest=$(npm view @tabler/icons version)
+          echo "Bundled $bundled, latest $latest"
+          if [ "$bundled" != "$latest" ]; then
+            echo "version=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update icons
+        if: steps.check.outputs.version
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: node scripts/update-tabler.mjs "$VERSION" --changelog --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Open pull request
+        if: steps.check.outputs.version
+        uses: peter-evans/create-pull-request@v7
+        with:
+          # PRs opened with the default token don't trigger the CI workflow.
+          # Add a TABLER_UPDATE_TOKEN secret (fine-grained PAT: contents and
+          # pull requests read/write on this repo) to get CI runs on them.
+          token: ${{ secrets.TABLER_UPDATE_TOKEN || github.token }}
+          branch: tabler/v${{ steps.check.outputs.version }}
+          base: develop
+          commit-message: Update to Tabler Icons ${{ steps.check.outputs.version }}
+          title: Update to Tabler Icons ${{ steps.check.outputs.version }}
+          body-path: ${{ runner.temp }}/summary.md
+          delete-branch: true
