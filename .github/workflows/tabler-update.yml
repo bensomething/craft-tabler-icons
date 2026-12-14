@@ -17,7 +17,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write
 
 concurrency:
   group: tabler-update
@@ -59,8 +58,8 @@ jobs:
 
       # Opened as github-actions[bot] (default token) so the repo owner gets a
       # notification; GitHub doesn't notify you about PRs from your own token.
+      # CI on bot-opened PRs waits for "Approve workflows to run" on the PR.
       - name: Open pull request
-        id: pr
         if: steps.check.outputs.version
         uses: peter-evans/create-pull-request@v7
         with:
@@ -71,12 +70,3 @@ jobs:
           body-path: ${{ runner.temp }}/summary.md
           delete-branch: true
 
-      # Bot-opened PRs don't trigger pull_request workflows, but a
-      # workflow_dispatch from the default token does, and its checks show on
-      # the PR because they run against the same commit.
-      - name: Run CI on the pull request
-        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: tabler/v${{ steps.check.outputs.version }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
