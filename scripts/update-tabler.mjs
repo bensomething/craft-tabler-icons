@@ -223,13 +223,29 @@ const recategorised = index
 const retagged = index.filter((e) => oldByName.has(e.n) && oldByName.get(e.n).t !== e.t).map((e) => e.n);
 const unmappedRemovals = diff.outline.removed.filter((n) => !renamedKeys.has(n));
 
+// Every stable Tabler release after the bundled one, up to the target, so a
+// batched update links each release's notes.
+const semver = (v) => v.split('.').map(Number);
+const compare = (a, b) => {
+    const [x, y] = [semver(a), semver(b)];
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return 0;
+};
+const releases = previous
+    ? JSON.parse(npm('view', '@tabler/icons', 'versions', '--json'))
+          .filter((v) => /^\d+\.\d+\.\d+$/.test(v) && compare(v, previous) > 0 && compare(v, version) <= 0)
+          .sort(compare)
+    : [];
+if (!releases.includes(version)) releases.push(version);
+const notesUrl = (v) => `https://github.com/tabler/tabler-icons/releases/tag/v${v}`;
+
 const list = (items) => (items.length ? items.map((i) => `\`${i}\``).join(', ') : '_none_');
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const lines = [
     `## Tabler Icons ${previous ?? '?'} → ${version}`,
     '',
-    `Release notes: https://github.com/tabler/tabler-icons/releases/tag/v${version}`,
+    `Release notes: ${releases.map((v) => `[${v}](${notesUrl(v)})`).join(', ')}`,
     '',
     `| | Outline | Filled |`,
     `|---|---|---|`,
@@ -291,7 +307,12 @@ if (writeChangelog) {
             '',
             '### Changed',
             '',
-            `- Updated to [Tabler Icons ${version}](https://github.com/tabler/tabler-icons/releases/tag/v${version})${what}.`,
+            releases.length === 1
+                ? `- Updated to [Tabler Icons ${version}](${notesUrl(version)})${what}.`
+                : `- Updated to Tabler Icons ${version}, covering ${releases
+                      .map((v) => `[${v}](${notesUrl(v)})`)
+                      .join(', ')
+                      .replace(/, ([^,]*)$/, ' and $1')}${what}.`,
             '',
             '',
         ].join('\n');
